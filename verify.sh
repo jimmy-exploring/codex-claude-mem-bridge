@@ -58,3 +58,19 @@ if [[ -f "$HOME/.claude-mem/claude-mem.db" ]] && command -v sqlite3 >/dev/null 2
 else
   echo "No readable ~/.claude-mem/claude-mem.db or sqlite3 unavailable. Use the claude-mem web UI instead."
 fi
+
+echo
+echo "== Recent Codex prompt cards =="
+if [[ -f "$HOME/.claude-mem/claude-mem.db" ]] && command -v sqlite3 >/dev/null 2>&1; then
+  sqlite3 "$HOME/.claude-mem/claude-mem.db" "SELECT up.id, up.prompt_number, substr(up.prompt_text,1,90), up.created_at FROM user_prompts up WHERE up.content_session_id LIKE 'codex-%' ORDER BY up.id DESC LIMIT 5;" || true
+else
+  echo "No readable ~/.claude-mem/claude-mem.db or sqlite3 unavailable. Use the claude-mem web UI instead."
+fi
+
+echo
+echo "== Recent Codex session summary cards =="
+if [[ -f "$HOME/.claude-mem/claude-mem.db" ]] && command -v sqlite3 >/dev/null 2>&1; then
+  sqlite3 "$HOME/.claude-mem/claude-mem.db" "SELECT id, prompt_number, request, created_at FROM session_summaries WHERE memory_session_id LIKE 'codex-memory-%' ORDER BY id DESC LIMIT 5;" || true
+else
+  echo "No readable ~/.claude-mem/claude-mem.db or sqlite3 unavailable. Use the claude-mem web UI instead."
+fi

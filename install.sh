@@ -57,7 +57,9 @@ print(f"Installed Codex Stop hook in {hooks_path}")
 PY
 
 # Mark the current transcript end so install does not dump old history by default.
-LATEST_TRANSCRIPT="$($PYTHON_BIN - <<'PY'
+LATEST_TRANSCRIPT=""
+if [[ "${CODEX_CLAUDE_MEM_SKIP_MARK_CURRENT:-0}" != "1" ]]; then
+  LATEST_TRANSCRIPT="$($PYTHON_BIN - <<'PY'
 from pathlib import Path
 sessions = Path.home() / ".codex" / "sessions"
 paths = [] if not sessions.exists() else [p for p in sessions.glob("**/*.jsonl") if p.is_file()]
@@ -65,6 +67,7 @@ if paths:
     print(max(paths, key=lambda p: p.stat().st_mtime))
 PY
 )"
+fi
 if [[ -n "${LATEST_TRANSCRIPT:-}" ]]; then
   "$PYTHON_BIN" "$INSTALL_DIR/codex_to_claude_mem.py" --transcript "$LATEST_TRANSCRIPT" --mark-current || true
   echo "Marked current transcript end: $LATEST_TRANSCRIPT"
@@ -95,7 +98,8 @@ cat > "$PLIST_PATH" <<PLIST
 PLIST
 
 plutil -lint "$PLIST_PATH"
-launchctl bootout "gui/$(id -u)" "$LAUNCH_LABEL" >/dev/null 2>&1 || true
+launchctl bootout "gui/$(id -u)/$LAUNCH_LABEL" >/dev/null 2>&1 || true
+launchctl bootout "gui/$(id -u)" "$PLIST_PATH" >/dev/null 2>&1 || true
 launchctl bootstrap "gui/$(id -u)" "$PLIST_PATH"
 launchctl kickstart -k "gui/$(id -u)/$LAUNCH_LABEL"
 

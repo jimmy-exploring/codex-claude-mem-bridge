@@ -14,19 +14,24 @@ if [[ ! -d "$HOME/.codex/sessions" ]]; then
   exit 0
 fi
 
-echo "This imports existing completed Codex turns from ~/.codex/sessions into claude-mem."
-echo "It may create many 'Codex turn: ...' observations."
+echo "This imports existing completed Codex turns from ~/.codex/sessions into native claude-mem history cards."
+echo "It creates Codex prompt and session-summary cards, and skips legacy manual observations."
 read -r -p "Continue? [y/N] " answer
 case "$answer" in
   y|Y|yes|YES) ;;
   *) echo "Cancelled."; exit 0 ;;
 esac
 
-find "$HOME/.codex/sessions" -name '*.jsonl' -type f -print0 \
-  | sort -z \
-  | while IFS= read -r -d '' transcript; do
-      echo "Backfilling $transcript"
-      python3 "$BRIDGE" --transcript "$transcript" --allow-incomplete
-    done
+python3 - <<'PY' | while IFS= read -r transcript; do
+from pathlib import Path
+
+sessions = Path.home() / ".codex" / "sessions"
+for path in sorted(sessions.glob("**/*.jsonl")):
+    if path.is_file():
+        print(path)
+PY
+  echo "Backfilling $transcript"
+  python3 "$BRIDGE" --transcript "$transcript" --ignore-cursor --skip-observation < /dev/null
+done
 
 echo "Backfill complete. Refresh http://localhost:37777/."

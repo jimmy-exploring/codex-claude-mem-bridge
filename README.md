@@ -14,13 +14,16 @@ turns through your own `claude-mem` API.
 - Extracts visible user prompts and final assistant answers.
 - Skips system/developer/tool payloads, injected environment context, memory
   context blocks, and internal Codex approval-assessment prompts.
-- Saves each completed turn to `claude-mem` through:
+- Writes native `claude-mem` prompt and session-summary rows so the history UI
+  can show Codex `PROMPT` and `SESSION SUMMARY` cards.
+- Also saves each completed turn as a compatibility observation through:
 
 ```text
 POST http://127.0.0.1:37777/api/memory/save
 ```
 
-Saved observations show up in the `claude-mem` viewer with titles like:
+Saved prompt and session-summary rows show up in the normal `claude-mem` history
+feed. Compatibility observations show up with titles like:
 
 ```text
 Codex turn: ...
@@ -94,25 +97,26 @@ The bridge uses these defaults:
 ```text
 CLAUDE_MEM_WORKER_HOST=127.0.0.1
 CLAUDE_MEM_WORKER_PORT=37777
-CLAUDE_MEM_PROJECT=IdeaProjects
+CLAUDE_MEM_PROJECT=Codex
+CLAUDE_MEM_DB_PATH=~/.claude-mem/claude-mem.db
 ```
 
 Set environment variables before running the bridge manually if your local
-`claude-mem` API uses a different host, port, or project name.
+`claude-mem` API or database uses a different host, port, project name, or path.
 
 Most users do not need to change anything.
 
 ## Optional Backfill
 
-To import existing completed Codex transcript turns from `~/.codex/sessions`,
-run:
+To import existing completed Codex transcript turns from `~/.codex/sessions`
+as native prompt and session-summary cards, run:
 
 ```bash
 ./backfill.sh
 ```
 
-Backfill asks for confirmation because it can create many `Codex turn: ...`
-observations.
+Backfill asks for confirmation because it can create many Codex history cards.
+It skips legacy manual observations.
 
 ## Troubleshooting
 
@@ -127,9 +131,9 @@ Common results:
 - `MISS bridge hook not installed`: run `./install.sh`.
 - `WARN claude-mem API not reachable`: start or open `claude-mem`, then verify
   that `http://127.0.0.1:37777/api/health` works.
-- No new `Codex turn: ...` appears: send a fresh Codex message after install and
-  wait for the assistant answer to finish. The first install intentionally skips
-  old transcript content.
+- No new Codex prompt/session-summary cards appear: send a fresh Codex message
+  after install and wait for the assistant answer to finish. The first install
+  intentionally skips old transcript content.
 
 Bridge logs live here:
 
