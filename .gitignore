@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*.log
+.DS_Store
+.env
+.env.*
+state.json
+watcher.stdout.log
+watcher.stderr.log
+bridge.log
+watcher.log

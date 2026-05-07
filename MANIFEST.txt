@@ -1,0 +1,24 @@
+Codex to claude-mem Bridge Package
+
+Included:
+- README.md
+- LICENSE
+- .gitignore
+- install.sh
+- verify.sh
+- backfill.sh
+- uninstall.sh
+- bin/codex_to_claude_mem.py
+- bin/watch_codex_to_claude_mem.py
+
+Not included:
+- ~/.claude-mem/claude-mem.db
+- ~/.codex/sessions transcripts
+- API keys or Hindsight data
+- Existing saved memories
+
+Target behavior:
+- Install bridge into ~/.codex/memories/claude-mem-bridge/
+- Add Codex Stop hook to ~/.codex/hooks.json
+- Install LaunchAgent watcher for current/live Codex sessions
+- Save future completed Codex turns into the target laptop's existing claude-mem via http://127.0.0.1:37777/api/memory/save
