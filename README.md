@@ -43,17 +43,14 @@ git clone https://github.com/jimmy2002916/codex-claude-mem-bridge.git
 cd codex-claude-mem-bridge
 ```
 
-Install the bridge:
+Install and verify the bridge:
 
 ```bash
 ./install.sh
 ```
 
-Verify the install:
-
-```bash
-./verify.sh
-```
+`install.sh` copies the bridge, installs the Codex hook, starts the watcher, and
+runs verification automatically.
 
 Send a new Codex message, wait for the Codex reply to finish, then refresh:
 
@@ -119,7 +116,7 @@ observations.
 
 ## Troubleshooting
 
-Run:
+You can rerun verification at any time:
 
 ```bash
 ./verify.sh

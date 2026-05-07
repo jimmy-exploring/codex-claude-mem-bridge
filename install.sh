@@ -101,4 +101,12 @@ launchctl kickstart -k "gui/$(id -u)/$LAUNCH_LABEL"
 
 echo "Installed LaunchAgent: $PLIST_PATH"
 echo "Installed bridge files: $INSTALL_DIR"
-echo "Done. Run ./verify.sh, then send a Codex test message and refresh http://localhost:37777/."
+
+if [[ "${CODEX_CLAUDE_MEM_SKIP_VERIFY:-0}" != "1" ]]; then
+  echo
+  echo "Running verification..."
+  "$ROOT_DIR/verify.sh"
+fi
+
+echo
+echo "Done. Send a Codex test message, wait for the reply to finish, then refresh http://localhost:37777/."
